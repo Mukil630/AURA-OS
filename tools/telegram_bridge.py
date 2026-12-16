@@ -1947,6 +1947,41 @@ async def bot_post_shutdown(application):
     await reminder_scheduler.stop()
     logger.info("ReminderScheduler stopped.")
 
+async def addshort_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    topic = " ".join(context.args).strip()
+    from tools.yt_cloud_factory_bridge import add_topic_from_telegram
+    msg = await asyncio.to_thread(add_topic_from_telegram, "SHORT", "DEAR_DAVID", topic)
+    await _send_reply_safely(update, msg, send_voice=False)
+
+async def add3d_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    topic = " ".join(context.args).strip()
+    from tools.yt_cloud_factory_bridge import add_topic_from_telegram
+    msg = await asyncio.to_thread(add_topic_from_telegram, "SHORT", "3D_CUTAWAY", topic)
+    await _send_reply_safely(update, msg, send_voice=False)
+
+async def addvideo_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    topic = " ".join(context.args).strip()
+    from tools.yt_cloud_factory_bridge import add_topic_from_telegram
+    msg = await asyncio.to_thread(add_topic_from_telegram, "LONG", "DEAR_DAVID", topic)
+    await _send_reply_safely(update, msg, send_voice=False)
+
+async def ytqueue_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    from tools.yt_cloud_factory_bridge import get_queue_summary
+    msg = await asyncio.to_thread(get_queue_summary)
+    await _send_reply_safely(update, msg, send_voice=False)
+
+async def runshort_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    topic = " ".join(context.args).strip()
+    from tools.yt_cloud_factory_bridge import trigger_cloud_workflow
+    msg = await asyncio.to_thread(trigger_cloud_workflow, "SHORT", True, topic, "")
+    await _send_reply_safely(update, msg, send_voice=False)
+
+async def runvideo_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    topic = " ".join(context.args).strip()
+    from tools.yt_cloud_factory_bridge import trigger_cloud_workflow
+    msg = await asyncio.to_thread(trigger_cloud_workflow, "LONG", True, topic, "")
+    await _send_reply_safely(update, msg, send_voice=False)
+
 def build_app():
     req = HTTPXRequest(
         connection_pool_size=16,
@@ -2037,6 +2072,12 @@ def build_app():
     add_cmd("persona", voice_cmd)
     add_cmd("clear", clear_cmd)
     add_cmd("reset", clear_cmd)
+    add_cmd("addshort", addshort_cmd)
+    add_cmd("add3d", add3d_cmd)
+    add_cmd("addvideo", addvideo_cmd)
+    add_cmd("ytqueue", ytqueue_cmd)
+    add_cmd("runshort", runshort_cmd)
+    add_cmd("runvideo", runvideo_cmd)
     app.add_handler(CallbackQueryHandler(gst_callback_handler, pattern="^gst_", block=False))
     app.add_handler(CallbackQueryHandler(voice_callback_handler, pattern="^voice_", block=False))
     app.add_handler(MessageHandler(filters.PHOTO | filters.Document.IMAGE, photo_handler, block=False))
