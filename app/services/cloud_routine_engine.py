@@ -132,14 +132,14 @@ class CloudRoutineEngine:
                     },
                     {
                         "id": "yt_daily_short",
-                        "name": "05:30 AM IST Tea Kadai Bench Daily Short Pre-Build (Publishes 08:00 AM)",
-                        "target_time": "05:30",
+                        "name": "05:45 AM IST Tea Kadai Bench Daily Short Pre-Build (Publishes 08:00 AM)",
+                        "target_time": "05:45",
                         "enabled": True,
                         "persona": "YOUTUBE_FACTORY",
                         "schedule_type": "daily",
                         "catchup_grace_minutes": 180,
                         "last_executed_date": None,
-                        "description": "Triggers GitHub Actions daily_short_8am.yml at 05:30 AM IST (2.5h buffer) for exact 08:00 AM IST Scheduled Public release."
+                        "description": "Triggers GitHub Actions daily_short_8am.yml at 05:45 AM IST (15m after Cloudflare 00:00 UTC neuron reset) for exact 08:00 AM IST Scheduled Public release."
                     },
                     {
                         "id": "yt_daily_long",
@@ -163,14 +163,14 @@ class CloudRoutineEngine:
         for req_r in [
             {
                 "id": "yt_daily_short",
-                "name": "05:30 AM IST Tea Kadai Bench Daily Short Pre-Build (Publishes 08:00 AM)",
-                "target_time": "05:30",
+                "name": "05:45 AM IST Tea Kadai Bench Daily Short Pre-Build (Publishes 08:00 AM)",
+                "target_time": "05:45",
                 "enabled": True,
                 "persona": "YOUTUBE_FACTORY",
                 "schedule_type": "daily",
                 "catchup_grace_minutes": 180,
                 "last_executed_date": None,
-                "description": "Triggers GitHub Actions daily_short_8am.yml at 05:30 AM IST (2.5h buffer) for exact 08:00 AM IST Scheduled Public release."
+                "description": "Triggers GitHub Actions daily_short_8am.yml at 05:45 AM IST (15m after Cloudflare 00:00 UTC neuron reset) for exact 08:00 AM IST Scheduled Public release."
             },
             {
                 "id": "yt_daily_long",
@@ -188,7 +188,7 @@ class CloudRoutineEngine:
             if cur is None:
                 bp.setdefault("routines", []).append(req_r)
                 modified = True
-            elif cur.get("target_time") in ("07:15", "18:00"):
+            elif cur.get("target_time") in ("07:15", "05:30", "18:00"):
                 cur["target_time"] = req_r["target_time"]
                 cur["name"] = req_r["name"]
                 cur["description"] = req_r["description"]
