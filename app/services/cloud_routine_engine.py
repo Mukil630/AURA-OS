@@ -129,12 +129,67 @@ class CloudRoutineEngine:
                         "catchup_grace_minutes": 120,
                         "last_executed_date": None,
                         "description": "Nightly wrap-up, GitHub commit streak audit, and Drive mesh sync verification."
+                    },
+                    {
+                        "id": "yt_daily_short",
+                        "name": "07:15 AM IST Tea Kadai Bench Daily Short Trigger",
+                        "target_time": "07:15",
+                        "enabled": True,
+                        "persona": "YOUTUBE_FACTORY",
+                        "schedule_type": "daily",
+                        "catchup_grace_minutes": 180,
+                        "last_executed_date": None,
+                        "description": "Triggers GitHub Actions daily_short_8am.yml at exact 07:15 AM IST for 08:00 AM IST Scheduled Public release."
+                    },
+                    {
+                        "id": "yt_daily_long",
+                        "name": "06:00 PM IST Tea Kadai Bench Daily Full Episode Trigger",
+                        "target_time": "18:00",
+                        "enabled": True,
+                        "persona": "YOUTUBE_FACTORY",
+                        "schedule_type": "daily",
+                        "catchup_grace_minutes": 180,
+                        "last_executed_date": None,
+                        "description": "Triggers GitHub Actions daily_long_7pm.yml at exact 06:00 PM IST for 07:00 PM IST Scheduled Public release."
                     }
                 ]
             }
             self.save_blueprint(default_bp)
             return default_bp
-        return self.load_blueprint()
+        bp = self.load_blueprint()
+        # Auto-merge mandatory YouTube Cloud Factory daily triggers if missing from existing blueprint
+        existing_ids = {r.get("id") for r in bp.get("routines", [])}
+        added = False
+        for req_r in [
+            {
+                "id": "yt_daily_short",
+                "name": "07:15 AM IST Tea Kadai Bench Daily Short Trigger",
+                "target_time": "07:15",
+                "enabled": True,
+                "persona": "YOUTUBE_FACTORY",
+                "schedule_type": "daily",
+                "catchup_grace_minutes": 180,
+                "last_executed_date": None,
+                "description": "Triggers GitHub Actions daily_short_8am.yml at exact 07:15 AM IST for 08:00 AM IST Scheduled Public release."
+            },
+            {
+                "id": "yt_daily_long",
+                "name": "06:00 PM IST Tea Kadai Bench Daily Full Episode Trigger",
+                "target_time": "18:00",
+                "enabled": True,
+                "persona": "YOUTUBE_FACTORY",
+                "schedule_type": "daily",
+                "catchup_grace_minutes": 180,
+                "last_executed_date": None,
+                "description": "Triggers GitHub Actions daily_long_7pm.yml at exact 06:00 PM IST for 07:00 PM IST Scheduled Public release."
+            },
+        ]:
+            if req_r["id"] not in existing_ids:
+                bp.setdefault("routines", []).append(req_r)
+                added = True
+        if added:
+            self.save_blueprint(bp)
+        return bp
 
     def load_blueprint(self) -> dict:
         try:
@@ -254,6 +309,20 @@ class CloudRoutineEngine:
 
         return {"speech": speech_text, "audio": audio_res}
 
+    def run_yt_daily_short(self) -> dict:
+        """07:15 AM IST -> Precision trigger for GitHub Daily Short Auto-Factory (08:00 AM IST Scheduled Public)."""
+        from tools.yt_cloud_factory_bridge import trigger_cloud_workflow
+        msg = trigger_cloud_workflow("SHORT", publish_now=False)
+        logger.info(f"[YT_SHORT_TRIGGER] {msg}")
+        return {"status": "TRIGGERED", "detail": msg}
+
+    def run_yt_daily_long(self) -> dict:
+        """06:00 PM IST -> Precision trigger for GitHub Daily Long Episode Auto-Factory (07:00 PM IST Scheduled Public)."""
+        from tools.yt_cloud_factory_bridge import trigger_cloud_workflow
+        msg = trigger_cloud_workflow("LONG", publish_now=False)
+        logger.info(f"[YT_LONG_TRIGGER] {msg}")
+        return {"status": "TRIGGERED", "detail": msg}
+
     def execute_routine(self, routine_id: str, dispatch_audio: bool = True, force_run: bool = False) -> dict:
         """Executes any routine by its ID with strict deduplication and cooldown gates."""
         import time
@@ -301,6 +370,10 @@ class CloudRoutineEngine:
             res = self.run_sgc_monthly_gst(dispatch_audio=dispatch_audio, force_run=force_run)
         elif routine_id in ["night_wrapup", "night", "22pm"]:
             res = self.run_night_wrapup(dispatch_audio=dispatch_audio)
+        elif routine_id == "yt_daily_short":
+            res = self.run_yt_daily_short()
+        elif routine_id == "yt_daily_long":
+            res = self.run_yt_daily_long()
         else:
             return {"success": False, "error": f"Unknown routine '{routine_id}'"}
 

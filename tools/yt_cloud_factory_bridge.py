@@ -121,16 +121,16 @@ def get_queue_summary() -> str:
     return "\n".join(lines)
 
 
-def trigger_cloud_workflow(video_type: str, publish_now: bool = True, topic: str = "", style: str = "") -> str:
+def trigger_cloud_workflow(video_type: str, publish_now: bool = True, topic: str = "", style: str = "", force: bool = False) -> str:
     gh_tok = os.getenv("GITHUB_TOKEN", "").strip()
     if not gh_tok:
         return "GITHUB_TOKEN env missing on this server — trigger from GitHub Actions directly."
-    wf_file = "daily_short_8am.yml" if video_type == "SHORT" else "daily_long_7pm.yml"
-    inputs = {"publish_now": publish_now}
+    wf_file = "daily_short_8am.yml" if video_type.upper() == "SHORT" else "daily_long_7pm.yml"
+    inputs = {"publish_now": bool(publish_now)}
     if topic:
         inputs["topic"] = topic
-    if style:
-        inputs["style"] = style
+    if force:
+        inputs["force"] = True
     payload = json.dumps({"ref": "main", "inputs": inputs}).encode("utf-8")
     req = urllib.request.Request(
         f"https://api.github.com/repos/{GH_OWNER}/{GH_REPO}/actions/workflows/{wf_file}/dispatches",
