@@ -132,62 +132,68 @@ class CloudRoutineEngine:
                     },
                     {
                         "id": "yt_daily_short",
-                        "name": "07:15 AM IST Tea Kadai Bench Daily Short Trigger",
-                        "target_time": "07:15",
+                        "name": "05:30 AM IST Tea Kadai Bench Daily Short Pre-Build (Publishes 08:00 AM)",
+                        "target_time": "05:30",
                         "enabled": True,
                         "persona": "YOUTUBE_FACTORY",
                         "schedule_type": "daily",
                         "catchup_grace_minutes": 180,
                         "last_executed_date": None,
-                        "description": "Triggers GitHub Actions daily_short_8am.yml at exact 07:15 AM IST for 08:00 AM IST Scheduled Public release."
+                        "description": "Triggers GitHub Actions daily_short_8am.yml at 05:30 AM IST (2.5h buffer) for exact 08:00 AM IST Scheduled Public release."
                     },
                     {
                         "id": "yt_daily_long",
-                        "name": "06:00 PM IST Tea Kadai Bench Daily Full Episode Trigger",
-                        "target_time": "18:00",
+                        "name": "04:00 PM IST Tea Kadai Bench Daily Full Episode Pre-Build (Publishes 07:00 PM)",
+                        "target_time": "16:00",
                         "enabled": True,
                         "persona": "YOUTUBE_FACTORY",
                         "schedule_type": "daily",
                         "catchup_grace_minutes": 180,
                         "last_executed_date": None,
-                        "description": "Triggers GitHub Actions daily_long_7pm.yml at exact 06:00 PM IST for 07:00 PM IST Scheduled Public release."
+                        "description": "Triggers GitHub Actions daily_long_7pm.yml at 04:00 PM IST (3h buffer) for exact 07:00 PM IST Scheduled Public release."
                     }
                 ]
             }
             self.save_blueprint(default_bp)
             return default_bp
         bp = self.load_blueprint()
-        # Auto-merge mandatory YouTube Cloud Factory daily triggers if missing from existing blueprint
-        existing_ids = {r.get("id") for r in bp.get("routines", [])}
-        added = False
+        # Auto-merge & upgrade YouTube Cloud Factory daily pre-build triggers (2.5h-3h early buffer!)
+        by_id = {r.get("id"): r for r in bp.get("routines", [])}
+        modified = False
         for req_r in [
             {
                 "id": "yt_daily_short",
-                "name": "07:15 AM IST Tea Kadai Bench Daily Short Trigger",
-                "target_time": "07:15",
+                "name": "05:30 AM IST Tea Kadai Bench Daily Short Pre-Build (Publishes 08:00 AM)",
+                "target_time": "05:30",
                 "enabled": True,
                 "persona": "YOUTUBE_FACTORY",
                 "schedule_type": "daily",
                 "catchup_grace_minutes": 180,
                 "last_executed_date": None,
-                "description": "Triggers GitHub Actions daily_short_8am.yml at exact 07:15 AM IST for 08:00 AM IST Scheduled Public release."
+                "description": "Triggers GitHub Actions daily_short_8am.yml at 05:30 AM IST (2.5h buffer) for exact 08:00 AM IST Scheduled Public release."
             },
             {
                 "id": "yt_daily_long",
-                "name": "06:00 PM IST Tea Kadai Bench Daily Full Episode Trigger",
-                "target_time": "18:00",
+                "name": "04:00 PM IST Tea Kadai Bench Daily Full Episode Pre-Build (Publishes 07:00 PM)",
+                "target_time": "16:00",
                 "enabled": True,
                 "persona": "YOUTUBE_FACTORY",
                 "schedule_type": "daily",
                 "catchup_grace_minutes": 180,
                 "last_executed_date": None,
-                "description": "Triggers GitHub Actions daily_long_7pm.yml at exact 06:00 PM IST for 07:00 PM IST Scheduled Public release."
+                "description": "Triggers GitHub Actions daily_long_7pm.yml at 04:00 PM IST (3h buffer) for exact 07:00 PM IST Scheduled Public release."
             },
         ]:
-            if req_r["id"] not in existing_ids:
+            cur = by_id.get(req_r["id"])
+            if cur is None:
                 bp.setdefault("routines", []).append(req_r)
-                added = True
-        if added:
+                modified = True
+            elif cur.get("target_time") in ("07:15", "18:00"):
+                cur["target_time"] = req_r["target_time"]
+                cur["name"] = req_r["name"]
+                cur["description"] = req_r["description"]
+                modified = True
+        if modified:
             self.save_blueprint(bp)
         return bp
 
